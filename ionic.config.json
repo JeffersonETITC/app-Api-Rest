@@ -1,0 +1,5 @@
+{
+  "name": "Calculadora Panete Muro",
+  "integrations": { "capacitor": {} },
+  "type": "angular"
+}

@@ -1,0 +1,206 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Calculadora de pañete</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card class="hero-card">
+    <ion-card-header>
+      <ion-card-title>Calculo de materiales para pañetar muro</ion-card-title>
+      <ion-card-subtitle>
+        Ingresa el area del muro y ajusta precios, espesor, desperdicio y rendimiento.
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-chip color="success" *ngIf="pricesLoadedFromApi">API / valores base cargados</ion-chip>
+      <ion-note>
+        La app consume <strong>/api/aps/pricebook/items</strong>. Si la API no devuelve precios de cemento, arena, agua o mano de obra, usa valores editables por defecto.
+      </ion-note>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Datos del muro</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-label position="stacked">Area del muro (m2)</ion-label>
+          <ion-input type="number" min="0" [(ngModel)]="areaM2" placeholder="Ej: 20"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Espesor del pañete (cm)</ion-label>
+          <ion-input type="number" min="0" [(ngModel)]="espesorCm"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Desperdicio (%)</ion-label>
+          <ion-input type="number" min="0" [(ngModel)]="desperdicioPorcentaje"></ion-input>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-accordion-group>
+    <ion-accordion value="precios">
+      <ion-item slot="header" color="light">
+        <ion-label>Precios y mano de obra</ion-label>
+      </ion-item>
+      <div slot="content">
+        <ion-card>
+          <ion-card-content>
+            <ion-list lines="full">
+              <ion-item>
+                <ion-label position="stacked">Precio bulto de cemento 50 kg</ion-label>
+                <ion-input type="number" min="0" [(ngModel)]="prices.cemento"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="stacked">Precio arena por m3</ion-label>
+                <ion-input type="number" min="0" [(ngModel)]="prices.arena"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="stacked">Precio agua por litro</ion-label>
+                <ion-input type="number" min="0" [(ngModel)]="prices.agua"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="stacked">Mano de obra por m2</ion-label>
+                <ion-input type="number" min="0" [(ngModel)]="prices.manoObraM2"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="stacked">Rendimiento por trabajador (m2/dia)</ion-label>
+                <ion-input type="number" min="1" [(ngModel)]="rendimientoM2Dia"></ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="stacked">Numero de trabajadores</ion-label>
+                <ion-input type="number" min="1" [(ngModel)]="numeroTrabajadores"></ion-input>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ion-accordion>
+  </ion-accordion-group>
+
+  <ion-button expand="block" size="large" class="ion-margin-top" (click)="calculateAndOpenModal()">
+    <ion-icon name="calculator-outline" slot="start"></ion-icon>
+    Calcular pañete
+  </ion-button>
+
+  <ion-card *ngIf="result" class="chart-card">
+    <ion-card-header>
+      <ion-card-title>Grafica de costos</ion-card-title>
+      <ion-card-subtitle>Comparacion por material y mano de obra</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="bar-row" *ngFor="let bar of chartBars">
+        <div class="bar-label">
+          <strong>{{ bar.label }}</strong>
+          <span>{{ bar.value | currency:'COP':'symbol':'1.0-0' }}</span>
+        </div>
+        <ion-progress-bar [value]="bar.percent / 100"></ion-progress-bar>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-modal [isOpen]="isModalOpen" (didDismiss)="setModalOpen(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Resumen del calculo</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="setModalOpen(false)">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding" *ngIf="result">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Materiales necesarios</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="6">Area</ion-col>
+                <ion-col size="6" class="ion-text-end">{{ result.areaM2 | number:'1.2-2' }} m2</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="6">Cemento</ion-col>
+                <ion-col size="6" class="ion-text-end">{{ result.cementoBultos | number:'1.2-2' }} bultos</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="6">Arena</ion-col>
+                <ion-col size="6" class="ion-text-end">{{ result.arenaM3 | number:'1.3-3' }} m3</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="6">Agua</ion-col>
+                <ion-col size="6" class="ion-text-end">{{ result.aguaLitros | number:'1.1-1' }} litros</ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Costos y tiempo</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="7">Materiales</ion-col>
+                <ion-col size="5" class="ion-text-end">{{ result.costoMateriales | currency:'COP':'symbol':'1.0-0' }}</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="7">Mano de obra</ion-col>
+                <ion-col size="5" class="ion-text-end">{{ result.costoManoObra | currency:'COP':'symbol':'1.0-0' }}</ion-col>
+              </ion-row>
+              <ion-row class="total-row">
+                <ion-col size="7">Total</ion-col>
+                <ion-col size="5" class="ion-text-end">{{ result.costoTotal | currency:'COP':'symbol':'1.0-0' }}</ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="7">Tiempo estimado</ion-col>
+                <ion-col size="5" class="ion-text-end">{{ result.diasTrabajo | number:'1.2-2' }} dias</ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="chart-card">
+          <ion-card-header>
+            <ion-card-title>Grafica</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="bar-row" *ngFor="let bar of chartBars">
+              <div class="bar-label">
+                <strong>{{ bar.label }}</strong>
+                <span>{{ bar.percent }}%</span>
+              </div>
+              <ion-progress-bar [value]="bar.percent / 100"></ion-progress-bar>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-content>
+
+      <ion-footer>
+        <ion-toolbar>
+          <ion-buttons class="footer-actions">
+            <ion-button color="success" fill="solid" (click)="confirmCalculation()">
+              <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+              Confirmar calculo
+            </ion-button>
+            <ion-button color="medium" fill="outline" (click)="cancelCalculation()">
+              <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+              Cancelar
+            </ion-button>
+            <ion-button color="tertiary" fill="solid" (click)="saveCalculationZip()">
+              <ion-icon name="save-outline" slot="start"></ion-icon>
+              Guardar ZIP
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-footer>
+    </ng-template>
+  </ion-modal>
+</ion-content>

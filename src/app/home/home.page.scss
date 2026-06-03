@@ -1,0 +1,58 @@
+.hero-card {
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffffff, #eef4ff);
+}
+
+ion-card {
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(20, 30, 70, 0.08);
+}
+
+.chart-card ion-progress-bar {
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-row {
+  margin-bottom: 18px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.total-row {
+  font-weight: 800;
+  font-size: 1.05rem;
+  border-top: 1px solid #e3e8f2;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+}
+
+.footer-actions ion-button {
+  flex: 1 1 160px;
+}
+.btn-confirmar {
+  --background: #2dd36f;
+  --background-hover: #28ba62;
+  --background-activated: #1f9d55;
+  --color: #ffffff;
+}
+
+.btn-guardar-zip {
+  --background: #795548;
+  --background-hover: #6d4c41;
+  --background-activated: #5d4037;
+  --color: #ffffff;
+}
