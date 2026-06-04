@@ -21,6 +21,7 @@
     "@angular/platform-browser": "^17.3.0",
     "@angular/platform-browser-dynamic": "^17.3.0",
     "@angular/router": "^17.3.0",
+    "@capacitor/android": "^5.7.8",
     "@capacitor/app": "^5.0.6",
     "@capacitor/core": "^5.7.8",
     "@capacitor/haptics": "^5.0.6",
@@ -28,10 +29,10 @@
     "@capacitor/status-bar": "^5.0.6",
     "@ionic/angular": "^7.8.6",
     "ionicons": "^7.2.2",
+    "jszip": "^3.10.1",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.2",
-    "zone.js": "~0.14.4",
-    "jszip": "^3.10.1"
+    "zone.js": "~0.14.4"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^17.3.0",

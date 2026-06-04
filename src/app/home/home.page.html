@@ -103,7 +103,9 @@
     </ion-card-content>
   </ion-card>
 
-  <ion-modal [isOpen]="isModalOpen" (didDismiss)="setModalOpen(false)">
+</ion-content>
+
+<ion-modal [isOpen]="isModalOpen" (didDismiss)="setModalOpen(false)">
     <ng-template>
       <ion-header>
         <ion-toolbar color="primary">
@@ -114,7 +116,8 @@
         </ion-toolbar>
       </ion-header>
 
-      <ion-content class="ion-padding" *ngIf="result">
+      <ion-content class="ion-padding">
+        <div *ngIf="result">
         <ion-card>
           <ion-card-header>
             <ion-card-title>Materiales necesarios</ion-card-title>
@@ -181,6 +184,7 @@
             </div>
           </ion-card-content>
         </ion-card>
+        </div>
       </ion-content>
 
       <ion-footer>
@@ -203,4 +207,3 @@
       </ion-footer>
     </ng-template>
   </ion-modal>
-</ion-content>

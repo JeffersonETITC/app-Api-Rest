@@ -55,5 +55,10 @@
       }
     }
   },
-  "cli": { "schematicCollections": ["@ionic/angular-toolkit"] }
+  "cli": {
+    "schematicCollections": [
+      "@ionic/angular-toolkit"
+    ],
+    "analytics": false
+  }
 }
